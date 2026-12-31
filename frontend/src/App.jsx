@@ -48,7 +48,7 @@ const App = () => {
 
           <nav className="nav-links">
             <NavLink to="/" icon={<LayoutDashboard size={20} />} label="Home" minimized={isMinimized} />
-            <NavLink to="/dashboard" icon={<ScanHeart size={20} />} label="Diagnostics" minimized={isMinimized} />
+            <NavLink to="/dashboard" icon={<ScanHeart size={20} />} label="Screening" minimized={isMinimized} />
             <NavLink to="/about" icon={<Info size={20} />} label="Research" minimized={isMinimized} />
             <div style={{ marginTop: 'auto' }}>
               <AuthLink minimized={isMinimized} />

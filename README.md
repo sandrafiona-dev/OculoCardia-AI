@@ -1,6 +1,6 @@
-# OculoCardia AI — RetinaHeart AI: Retinal Heart Prediction
+# OculoCardia AI — Diabetic Retinopathy Risk Screening
 
-OculoCardia AI is a full-stack AI-assisted retinal analysis and cardiovascular risk research prototype that explores how retinal image processing, deep learning, vessel analysis, and generative AI can be combined into a practical web application.
+OculoCardia AI is a full-stack AI-assisted retinal analysis research prototype that estimates signs of diabetic retinopathy, a condition linked to higher cardiovascular risk. It explores how retinal image processing, deep learning, vessel analysis, and generative AI can be combined into a practical web application.
 
 The system analyzes retinal fundus images, applies image-processing and machine-learning techniques, produces an experimental risk assessment, and provides an AI-assisted prevention guidance experience.
 
@@ -16,13 +16,13 @@ The system analyzes retinal fundus images, applies image-processing and machine-
 - Retinal vessel analysis
 - Vessel-mask processing
 - Fractal-dimension analysis
-- AVR-related feature calculation
+- Grad-CAM heatmaps from the trained ResNet-50
 
 ### 🧠 Deep Learning Risk Classification
 
 - ResNet-50 transfer-learning architecture
 - PyTorch-based model pipeline
-- Binary retinal-risk classification experiment
+- Binary diabetic retinopathy classification experiment
 - Stratified dataset splitting
 - Model evaluation and classification metrics
 
@@ -83,13 +83,13 @@ Retinal Feature Analysis
         │
         ├── Vessel Mask Processing
         ├── Vessel Features
-        ├── Fractal Dimension
-        └── AVR-related Features
+        └── Fractal Dimension
         │
         ▼
 Deep Learning Model
         │
-        └── ResNet-50
+        ├── ResNet-50
+        └── Grad-CAM Heatmap
         │
         ▼
 Experimental Risk Assessment
@@ -106,7 +106,7 @@ Results & Prevention Guidance
         └── AI Assistant
 ```
 
-**Note:** Some components in the current prototype use simulated or experimental processing rather than clinically validated segmentation or explainability methods. These components should not be interpreted as clinical-grade systems.
+**Note:** Some components in the current prototype use experimental processing rather than clinically validated methods. The vessel map uses simple thresholding, not a trained segmentation model. These components should not be interpreted as clinical-grade systems.
 
 ## 🔬 Image Processing
 
@@ -128,11 +128,9 @@ The current implementation includes vessel-mask processing and feature calculati
 
 Fractal-dimension analysis is used as an experimental feature for characterizing retinal vascular structure.
 
-### AVR-Related Analysis
+### Artery-to-Vein Ratio (AVR)
 
-The project calculates an AVR-related feature as part of the experimental risk pipeline.
-
-This feature should not be interpreted as a clinically validated measurement because the current implementation contains prototype-level estimation and simulation.
+AVR is not calculated. Measuring it requires separating arteries from veins, which the project does not do yet.
 
 ## 🤖 Deep Learning Model
 
@@ -166,8 +164,10 @@ The model training process uses a stratified split to preserve class distributio
 
 The underlying retinal classification experiment maps the dataset into two model classes:
 
-- Class 0       → Low Risk
-- Classes 1–4   → Higher Risk
+- Class 0       → No diabetic retinopathy (Low Risk)
+- Classes 1–4   → Diabetic retinopathy present (Higher Risk)
+
+The training labels are EyePACS diabetic retinopathy grades. The model was not trained on heart disease, blood pressure or stroke outcomes, so its output must not be read as a cardiovascular risk score.
 
 The application then combines the model output with its feature-based risk pipeline to present user-facing risk categories.
 
@@ -192,14 +192,14 @@ Model metrics should be reported from the reproducible evaluation artifacts rath
 
 ## 🧮 Experimental Risk Scoring
 
-The application combines retinal features into an experimental risk score.
+The application combines the model output and a retinal feature into an experimental diabetic retinopathy risk score.
 
 The current scoring formulation uses:
 
 ```
 Risk Score =
-    (0.6 × AVR-related Risk)
-  + (0.4 × Tortuosity-related Risk)
+    (0.85 × ResNet-50 Model Score)
+  + (0.15 × Vessel Complexity Risk from Fractal Dimension)
 ```
 
 The resulting score is mapped into application-level categories:
@@ -436,7 +436,7 @@ The training and evaluation pipeline is designed around retinal image classifica
 - Classification metrics
 - ROC analysis
 
-The primary trained model is a ResNet-50-based retinal risk classifier.
+The primary trained model is a ResNet-50-based diabetic retinopathy classifier.
 
 Dataset access, redistribution rights, and patient/privacy considerations should be reviewed before sharing or deploying any retinal-image dataset.
 

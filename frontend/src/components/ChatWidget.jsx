@@ -42,7 +42,7 @@ const ChatWidget = ({ context }) => {
             if (data.status === 'success') {
                 setMessages(prev => [...prev, { id: Date.now() + 1, text: data.response, sender: 'bot' }]);
             } else {
-                setMessages(prev => [...prev, { id: Date.now() + 1, text: "I'm having trouble connecting to the clinical engine. Please try again later.", sender: 'bot' }]);
+                setMessages(prev => [...prev, { id: Date.now() + 1, text: "I'm having trouble connecting to the AI assistant. Please try again later.", sender: 'bot' }]);
             }
         } catch (error) {
             setMessages(prev => [...prev, { id: Date.now() + 1, text: "Network error. Please check if the OculoCardia backend is running.", sender: 'bot' }]);

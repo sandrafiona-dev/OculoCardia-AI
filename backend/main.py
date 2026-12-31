@@ -39,7 +39,7 @@ async def predict(file: UploadFile = File(...)):
     contents = await file.read()
     
     try:
-        # Perform advanced clinical analysis
+        # Analyze the retinal image
         result = utils.analyze_retina(contents)
         
         return {
@@ -47,7 +47,7 @@ async def predict(file: UploadFile = File(...)):
             "filename": file.filename,
             "prediction": result["metrics"],
             "visuals": result["images"],
-            "message": "Clinical analysis complete."
+            "message": "Analysis complete."
         }
     except Exception as e:
         return {"status": "error", "message": str(e)}

@@ -38,24 +38,24 @@ const Home = () => {
                 <motion.div variants={itemVariants} className="badge-wrapper">
                     <div className="status-badge">
                         <span className="pulse-dot"></span>
-                        Pioneering Ocular Biomarkers for Cardiology.
+                        AI-Assisted Diabetic Retinopathy Screening.
                         <span className="accent-text" style={{ marginLeft: '8px', cursor: 'pointer' }}>Learn more →</span>
                     </div>
                 </motion.div>
 
                 <motion.h1 variants={itemVariants} className="hero-title font-heading">
-                    The Eye is the Window to Your <span className="highlight-text">Heart</span>
+                    The Eye is the Window to Your <span className="highlight-text">Health</span>
                 </motion.h1>
 
                 <motion.p variants={itemVariants} className="hero-subtitle">
-                    OculoCardia AI leverages advanced U-Net segmentation and Deep Learning to analyze retinal vasculature.
-                    Detect hypertension, AV nicking, and cardiac risk markers non-invasively in seconds.
+                    OculoCardia AI uses deep learning to look for signs of diabetic retinopathy, a condition linked to higher cardiovascular risk.
+                    Get an experimental risk score and see which regions influenced it, in seconds.
                 </motion.p>
 
                 <motion.div variants={itemVariants} className="cta-group">
                     <button className="btn-action primary-cta" onClick={() => navigate('/dashboard')}>
                         <ScanHeart size={20} />
-                        Launch Diagnostics
+                        Start Screening
                     </button>
                     <button className="secondary-cta" onClick={() => navigate('/about')}>
                         View Project Documentation
@@ -70,19 +70,19 @@ const Home = () => {
                     variants={itemVariants}
                     icon={<Eye size={32} className="card-icon" />}
                     title="Non-Invasive"
-                    description="No surgery, just a simple fundus photograph analysis. Painless and ultra-fast diagnostics."
+                    description="No surgery, just a simple fundus photograph analysis. Painless and fast."
                 />
                 <FeatureCard
                     variants={itemVariants}
                     icon={<Microscope size={32} className="card-icon" />}
-                    title="Clinical Accuracy"
-                    description="Trained on Kaggle and DRIVE datasets for high precision vascular mapping."
+                    title="Real Retinal Data"
+                    description="Trained on the EyePACS (Kaggle) retinal image dataset."
                 />
                 <FeatureCard
                     variants={itemVariants}
                     icon={<Brain size={32} className="card-icon" />}
                     title="Explainable AI"
-                    description="Grad-CAM heatmaps highlight relevant vascular anomalies, ensuring medical trust."
+                    description="Grad-CAM heatmaps highlight the image regions that influenced the model."
                 />
             </motion.section>
 

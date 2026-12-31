@@ -330,7 +330,7 @@ const Login = () => {
                 </motion.div>
                 <div>
                   <h1 className="gradient-text font-heading" style={{ fontSize: '1.3rem', lineHeight: 1.2 }}>OculoCardia</h1>
-                  <p style={{ fontSize: '0.72rem', color: 'var(--text-dim)', letterSpacing: '0.1em', textTransform: 'uppercase' }}>AI Diagnostic Platform</p>
+                  <p style={{ fontSize: '0.72rem', color: 'var(--text-dim)', letterSpacing: '0.1em', textTransform: 'uppercase' }}>AI Retinal Screening</p>
                 </div>
               </div>
 
@@ -394,7 +394,7 @@ const Login = () => {
                 </h2>
                 <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem' }}>
                   {mode === 'login'
-                    ? 'Sign in to access your diagnostic history and AI tools.'
+                    ? 'Sign in to access the AI screening tools.'
                     : 'Create your account to begin AI-powered retinal analysis.'}
                 </p>
               </div>
@@ -579,7 +579,7 @@ const Login = () => {
             lineHeight: 1.6,
           }}>
             By continuing, you agree to our Terms of Service.<br />
-            This platform is intended for users (patients).
+            Research prototype. Not for medical diagnosis.
           </p>
         </motion.div>
       </AnimatePresence>

@@ -30,6 +30,7 @@ function Dashboard() {
     const [loading, setLoading] = useState(false);
     const [prediction, setPrediction] = useState(null);
     const [visuals, setVisuals] = useState(null);
+    const [error, setError] = useState('');
     const [dragActive, setDragActive] = useState(false);
 
     const handleFile = (selectedFile) => {
@@ -37,6 +38,8 @@ function Dashboard() {
             setFile(selectedFile);
             setImagePreview(URL.createObjectURL(selectedFile));
             setPrediction(null);
+            setVisuals(null);
+            setError('');
         }
     };
 
@@ -66,7 +69,7 @@ function Dashboard() {
         doc.setFont("helvetica", "bold");
         doc.setFontSize(22);
         doc.setTextColor(0, 0, 0);
-        doc.text("OculoCardia AI - Clinical Report", 20, 20);
+        doc.text("OculoCardia AI - Screening Report", 20, 20);
 
         doc.setFontSize(12);
         doc.setFont("helvetica", "normal");
@@ -74,52 +77,31 @@ function Dashboard() {
         doc.line(20, 35, 190, 35);
 
         doc.setFont("helvetica", "bold");
-        doc.text("Patient Heart Health Risk Score:", 20, 50);
+        doc.text("Diabetic Retinopathy Risk Score:", 20, 50);
         doc.setFontSize(30);
         doc.setTextColor(prediction.riskScore > 30 ? 255 : 0, prediction.riskScore > 30 ? 0 : 200, 0);
         doc.text(`${prediction.riskScore}%`, 20, 65);
 
         doc.setFontSize(14);
         doc.setTextColor(0, 0, 0);
-        doc.text("Clinical Biomarkers:", 20, 85);
+        doc.text("Analysis Details:", 20, 85);
         doc.setFontSize(11);
         doc.setFont("helvetica", "normal");
-        doc.text(`• Artery-to-Vein Ratio (AVR): ${prediction.avr}`, 25, 95);
+        doc.text(`• AI Model Score: ${prediction.modelScore}%`, 25, 95);
         doc.text(`• Vascular Fractal Dimension: ${prediction.fractalDimension}`, 25, 105);
-        doc.text(`• Hypertension Risk Level: ${prediction.hypertensionRisk}`, 25, 115);
+        doc.text(`• Retinopathy Risk Level: ${prediction.riskLevel}`, 25, 115);
 
         doc.setFont("helvetica", "bold");
-        doc.text("Detected Vascular Anomalies:", 20, 130);
-        doc.setFont("helvetica", "normal");
-        if (prediction.detectedAnomalies.length > 0) {
-            let currentY = 140;
-            prediction.detectedAnomalies.forEach((anomaly) => {
-                doc.setFont("helvetica", "bold");
-                doc.text(`- ${anomaly.name}`, 25, currentY);
-                currentY += 6;
-                doc.setFont("helvetica", "normal");
-                doc.setFontSize(9);
-                anomaly.symptoms.forEach(symptom => {
-                    doc.text(`  • ${symptom}`, 30, currentY);
-                    currentY += 5;
-                });
-                doc.setFontSize(11); // Reset font size
-                currentY += 3;
-            });
-        } else {
-            doc.text("- No significant anomalies detected.", 25, 140);
-        }
-
-        doc.text("AI Diagnostic Insights:", 20, 170);
+        doc.text("AI Insights:", 20, 130);
         doc.setFont("helvetica", "normal");
         const splitText = doc.splitTextToSize(prediction.insights, 170);
-        doc.text(splitText, 20, 180);
+        doc.text(splitText, 20, 140);
 
         doc.setFontSize(10);
         doc.setTextColor(100, 100, 100);
-        doc.text("Medical Disclaimer: This system is a non-diagnostic, AI-assisted decision-support tool", 20, 275);
-        doc.text("and does not replace clinical evaluation. All results are advisory.", 20, 280);
-        doc.text("This is an AI-generated report. Please consult a cardiologist for professional clinical advice.", 20, 285);
+        doc.text("Medical Disclaimer: This is a research prototype. It does not diagnose disease or measure", 20, 275);
+        doc.text("heart health, and it does not replace an eye examination.", 20, 280);
+        doc.text("This is an AI-generated report. Please consult an eye specialist for medical advice.", 20, 285);
 
         doc.save(`OculoCardia_Report_${Date.now()}.pdf`);
     };
@@ -128,6 +110,9 @@ function Dashboard() {
         if (!file) return;
 
         setLoading(true);
+        setError('');
+        setPrediction(null);
+        setVisuals(null);
         const formData = new FormData();
         formData.append('file', file);
 
@@ -136,43 +121,21 @@ function Dashboard() {
                 method: 'POST',
                 body: formData,
             });
-            if (!response.ok) throw new Error('Backend unreachale');
             const data = await response.json();
+            // The backend reports failures as { status: 'error' } with HTTP 200
+            if (!response.ok || data.status !== 'success' || !data.prediction) {
+                console.error('Prediction failed:', data);
+                setError('The analysis could not be completed. Check that the file is a clear retinal image and try again.');
+                return;
+            }
             setPrediction(data.prediction);
             setVisuals(data.visuals);
-        } catch (error) {
-            console.error('Error:', error);
-            setTimeout(() => {
-                setPrediction({
-                    riskScore: 68.5,
-                    avr: 0.62,
-                    fractalDimension: 1.38,
-                    hypertensionRisk: 'Medium',
-                    detectedAnomalies: [
-                        { name: "Mild Tortuosity", symptoms: ["Early systemic vascular stress", "Developing retinal strain"] }
-                    ],
-                    insights: "Vascular analysis shows reduced vessel tree complexity and moderate risk. Early signs of systemic hypertension detected.",
-                    prevention: {
-                        tips: [
-                            "Reduce sodium intake to under 2,300mg/day.",
-                            "Introduce 30 mins of daily brisk walking.",
-                            "Monitor blood pressure bi-weekly.",
-                            "Marker Alert: Low AVR suggests persistent arteriolar narrowing."
-                        ],
-                        plan30Day: "Week 1: Salt reduction. Week 2: Daily morning walks. Week 3: Stress management. Week 4: Follow-up BP check.",
-                        reversalTimeline: "3-6 Months: Arteriolar narrowing can stabilize with strict BP control."
-                    }
-                });
-                setVisuals({
-                    green: 'https://images.unsplash.com/photo-1576091160550-217359f4ecf8?q=80&w=300&auto=format&fit=crop',
-                    segmentation: 'https://images.unsplash.com/photo-1579154235828-45199683dc21?q=80&w=300&auto=format&fit=crop',
-                    heatmap: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=300&auto=format&fit=crop'
-                });
-                setLoading(false);
-            }, 2000);
-            return;
+        } catch (err) {
+            console.error('Error:', err);
+            setError('Cannot reach the analysis server. Make sure the backend is running and try again.');
+        } finally {
+            setLoading(false);
         }
-        setLoading(false);
     };
 
     return (
@@ -183,8 +146,8 @@ function Dashboard() {
         >
             <div className="app-header" style={{ marginBottom: '2rem', borderBottom: 'none' }}>
                 <div>
-                    <h2 className="gradient-text font-heading" style={{ fontSize: '2rem' }}>Clinical Dashboard</h2>
-                    <p style={{ color: 'var(--text-dim)', fontSize: '0.85rem' }}>Diagnostic AI Engine v2.0 | Non-diagnostic AI-assisted decision-support tool</p>
+                    <h2 className="gradient-text font-heading" style={{ fontSize: '2rem' }}>Screening Dashboard</h2>
+                    <p style={{ color: 'var(--text-dim)', fontSize: '0.85rem' }}>Research prototype | Estimates signs of diabetic retinopathy, not a diagnosis</p>
                 </div>
 
                 <div className="glass-panel" style={{ padding: '0.5rem 1.25rem', display: 'flex', alignItems: 'center', gap: '0.75rem', borderRadius: '100px' }}>
@@ -256,9 +219,9 @@ function Dashboard() {
                                     </div>
                                 </div>
                                 <div className="visual-step">
-                                    <p className="step-label" style={{ fontSize: '0.7rem', color: 'var(--accent-primary)', marginBottom: '0.75rem', fontWeight: 600 }}>II. U-NET SEGMENTATION</p>
+                                    <p className="step-label" style={{ fontSize: '0.7rem', color: 'var(--accent-primary)', marginBottom: '0.75rem', fontWeight: 600 }}>II. VESSEL THRESHOLD MAP</p>
                                     <div className="img-frame" style={{ borderRadius: '12px', overflow: 'hidden', border: '1px solid var(--glass-border)', background: '#000' }}>
-                                        <img src={visuals.segmentation} style={{ width: '100%', display: 'block', filter: 'invert(1)' }} alt="Segmentation" />
+                                        <img src={visuals.segmentation} style={{ width: '100%', display: 'block', filter: 'invert(1)' }} alt="Vessel threshold map" />
                                     </div>
                                 </div>
                                 <div className="visual-step">
@@ -274,16 +237,26 @@ function Dashboard() {
                     {/* 2. Analysis Results BELOW */}
                     <section className="results-card glass-panel" style={{ width: '100%' }}>
                         <div className="results-header">
-                            <h2 style={{ fontSize: '1.25rem' }}>Analysis Results & Clinical Synthesis</h2>
+                            <h2 style={{ fontSize: '1.25rem' }}>Analysis Results</h2>
                         </div>
 
                         <div className="results-body">
-                            {!prediction && !loading && (
+                            {error && !loading && (
+                                <div className="empty-state" role="alert">
+                                    <AlertTriangle size={32} color="var(--danger)" style={{ marginBottom: '1rem' }} />
+                                    <h3>Analysis Failed</h3>
+                                    <p style={{ color: 'var(--text-dim)', fontSize: '0.9rem', marginTop: '0.5rem', maxWidth: '340px' }}>
+                                        {error} No result was generated.
+                                    </p>
+                                </div>
+                            )}
+
+                            {!prediction && !loading && !error && (
                                 <div className="empty-state">
                                     <Activity size={32} color="var(--text-dim)" style={{ marginBottom: '1rem' }} />
                                     <h3>Awaiting Scan Initialization</h3>
                                     <p style={{ color: 'var(--text-dim)', fontSize: '0.9rem', marginTop: '0.5rem', maxWidth: '300px' }}>
-                                        Upload a fundus image to begin clinical analysis. The system is dataset-independent at runtime and operates solely on real-time user-uploaded images.
+                                        Upload a fundus image to estimate signs of diabetic retinopathy.
                                     </p>
                                 </div>
                             )}
@@ -294,7 +267,7 @@ function Dashboard() {
                                         <div className="orbit-circle"></div>
                                         <ScanHeart size={32} color="var(--accent-primary)" />
                                     </div>
-                                    <p style={{ marginTop: '1.5rem', color: 'var(--accent-primary)', fontWeight: 600 }}>Running Neural Diagnostics...</p>
+                                    <p style={{ marginTop: '1.5rem', color: 'var(--accent-primary)', fontWeight: 600 }}>Analyzing image...</p>
                                 </div>
                             )}
 
@@ -302,90 +275,59 @@ function Dashboard() {
                                 <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
                                     <div className="results-top-strip" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2.5rem' }}>
                                         <div className="risk-score-display">
-                                            <span className={`risk-badge ${prediction.hypertensionRisk === 'Low' ? 'badge-low' :
-                                                prediction.hypertensionRisk === 'Medium' ? 'badge-mod' : 'badge-high'
+                                            <span className={`risk-badge ${prediction.riskLevel === 'Low' ? 'badge-low' :
+                                                prediction.riskLevel === 'Medium' ? 'badge-mod' : 'badge-high'
                                                 }`}>
-                                                {prediction.hypertensionRisk.toUpperCase()} RISK
+                                                {prediction.riskLevel.toUpperCase()} RISK
                                             </span>
                                             <h2 className="risk-title font-heading" style={{ fontSize: '4rem', margin: '0.5rem 0' }}>{(prediction.riskScore).toFixed(1)}%</h2>
-                                            <p className="risk-desc">Cardiovascular Health Index</p>
+                                            <p className="risk-desc">Diabetic Retinopathy Risk Score</p>
                                         </div>
                                         <div style={{ textAlign: 'right' }}>
                                             <Heart color="var(--accent-primary)" size={64} style={{ animation: 'pulse-glow 2s infinite' }} />
-                                            <p style={{ fontSize: '0.7rem', color: 'var(--text-dim)', marginTop: '0.5rem' }}>Empirical Reference Thresholds Applied</p>
+                                            <p style={{ fontSize: '0.7rem', color: 'var(--text-dim)', marginTop: '0.5rem' }}>Experimental thresholds</p>
                                         </div>
                                     </div>
 
                                     <div className="metrics-grid" style={{ marginBottom: '2.5rem' }}>
                                         <div className="metric-item">
-                                            <div className="metric-value accent-text">{prediction.avr}</div>
-                                            <div className="metric-name">A:V Ratio</div>
+                                            <div className="metric-value accent-text">{prediction.modelScore.toFixed(1)}%</div>
+                                            <div className="metric-name">AI Model Score</div>
                                         </div>
                                         <div className="metric-item">
                                             <div className="metric-value accent-text">{(prediction.fractalDimension).toFixed(3)}</div>
                                             <div className="metric-name">Fractal Dimension</div>
                                         </div>
                                         <div className="metric-item">
-                                            <div className="metric-value accent-text">{prediction.hypertensionRisk}</div>
-                                            <div className="metric-name">HTN Category</div>
+                                            <div className="metric-value accent-text">{prediction.riskLevel}</div>
+                                            <div className="metric-name">Retinopathy Risk</div>
                                         </div>
-                                    </div>
-
-                                    {/* Anomalies Section */}
-                                    <div className="anomalies-section" style={{ padding: '1.5rem', background: 'rgba(255,50,50,0.03)', borderRadius: '16px', border: '1px solid rgba(255,50,50,0.1)', marginBottom: '1.5rem' }}>
-                                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1rem' }}>
-                                            <AlertTriangle size={18} color="#ff3d00" />
-                                            <h4 style={{ color: '#ff3d00', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '1px' }}>Detected Anomalies</h4>
-                                        </div>
-                                        {prediction.detectedAnomalies && prediction.detectedAnomalies.length > 0 ? (
-                                            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                                                {prediction.detectedAnomalies.map((anomaly, idx) => (
-                                                    <div key={idx} style={{
-                                                        padding: '1rem',
-                                                        background: 'rgba(255,61,0,0.05)',
-                                                        borderRadius: '12px',
-                                                        border: '1px solid rgba(255,61,0,0.15)'
-                                                    }}>
-                                                        <div style={{ fontWeight: 700, color: '#ff3d00', marginBottom: '0.5rem', fontSize: '0.9rem' }}>
-                                                            {anomaly.name}
-                                                        </div>
-                                                        <ul style={{ margin: 0, paddingLeft: '1.2rem', color: 'var(--text-dim)', fontSize: '0.8rem' }}>
-                                                            {anomaly.symptoms.map((symptom, sIdx) => (
-                                                                <li key={sIdx} style={{ marginBottom: '0.2rem' }}>{symptom}</li>
-                                                            ))}
-                                                        </ul>
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        ) : (
-                                            <p style={{ color: 'var(--text-dim)', fontSize: '0.85rem' }}>No significant vascular anomalies detected in this scan.</p>
-                                        )}
                                     </div>
 
                                     <div className="clinical-insights-box" style={{ padding: '1.5rem', background: 'rgba(255,255,255,0.03)', borderRadius: '16px', borderLeft: '4px solid var(--accent-primary)', marginBottom: '1rem' }}>
-                                        <h4 style={{ fontSize: '0.8rem', color: 'var(--accent-primary)', textTransform: 'uppercase', marginBottom: '0.75rem', letterSpacing: '1px' }}>AI Diagnostic Insights</h4>
+                                        <h4 style={{ fontSize: '0.8rem', color: 'var(--accent-primary)', textTransform: 'uppercase', marginBottom: '0.75rem', letterSpacing: '1px' }}>AI Insights</h4>
                                         <p style={{ fontSize: '1rem', color: 'var(--text-vibrant)', lineHeight: '1.6', letterSpacing: '0.2px' }}>{prediction.insights}</p>
                                     </div>
 
                                     <div style={{ padding: '1rem', background: 'rgba(255,255,255,0.02)', borderRadius: '12px', fontSize: '0.75rem', color: 'var(--text-dim)', marginBottom: '1.5rem', border: '1px solid var(--glass-border)' }}>
                                         <p style={{ marginBottom: '0.5rem' }}>
-                                            <strong>Risk Formula Justification:</strong> AVR is given higher weight (60%) due to its strong clinical association with hypertension, while vessel tortuosity (40%) provides supplementary structural information.
+                                            <strong>How the score works:</strong> The score is 85% the AI model's prediction and 15% vessel complexity (fractal dimension). These weights are experimental and not clinically validated.
                                         </p>
                                         <p>
-                                            <strong>Scope Reminder:</strong> This system is a non-diagnostic, AI-assisted decision-support tool and does not replace clinical evaluation.
+                                            <strong>What this is not:</strong> This score does not measure heart health or blood pressure, and it does not replace an eye examination.
                                         </p>
                                     </div>
 
                                     <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', marginBottom: '1rem' }}>
                                         <button className="btn-action" onClick={generatePDF} disabled={!prediction} style={{ flex: 1, maxWidth: '300px' }}>
                                             <FileDown size={20} />
-                                            Export Clinical Results
+                                            Export Results
                                         </button>
                                         
                                         {prediction.prevention && (
                                             <button 
                                                 className="btn-action" 
-                                                onClick={() => navigate('/prevention', { state: { prevention: prediction.prevention, riskLevel: prediction.hypertensionRisk } })}
+                                                onClick={() => navigate('/prevention', { state: { prevention: prediction.prevention, riskLevel: prediction.riskLevel } })}
                                                 style={{ flex: 1, maxWidth: '300px', background: 'transparent', border: '1px solid var(--accent-primary)', color: 'var(--accent-primary)' }}
                                             >
                                                 <ShieldCheck size={20} />

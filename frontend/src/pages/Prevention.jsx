@@ -41,14 +41,14 @@ const Prevention = () => {
                         <ArrowLeft size={20} />
                     </button>
                     <div>
-                        <h2 className="gradient-text font-heading" style={{ fontSize: '2rem' }}>Prevention & Lifestyle Roadmap</h2>
-                        <p style={{ color: 'var(--text-dim)', fontSize: '0.85rem' }}>Personalized Intervention Strategy based on AI Clinical Findings</p>
+                        <h2 className="gradient-text font-heading" style={{ fontSize: '2rem' }}>Next Steps & Eye Health</h2>
+                        <p style={{ color: 'var(--text-dim)', fontSize: '0.85rem' }}>General guidance based on your screening result</p>
                     </div>
                 </div>
                 
                 <div className={`glass-panel risk-summary-badge ${riskLevel}`}>
                     <ShieldCheck size={18} />
-                    <span>Clinical Risk: {riskLevel}</span>
+                    <span>Retinopathy Risk: {riskLevel}</span>
                 </div>
             </div>
 
@@ -58,10 +58,9 @@ const Prevention = () => {
                     <div className="logo-badge" style={{ width: 80, height: 80, margin: '0 auto 1.5rem' }}>
                         <Heart size={40} className="pulse-animation" />
                     </div>
-                    <h3 className="font-heading" style={{ fontSize: '1.8rem', marginBottom: '1rem' }}>Targeted Cardiovascular Reversal</h3>
+                    <h3 className="font-heading" style={{ fontSize: '1.8rem', marginBottom: '1rem' }}>Looking After Your Eyes</h3>
                     <p style={{ color: 'var(--text-muted)', maxWidth: '700px', margin: '0 auto', lineHeight: '1.8' }}>
-                        Based on your retinal vascular biomarkers, we have developed a specialized roadmap to mitigate 
-                        systemic risk and improve your micro-circulatory health.
+                        This screening estimates signs of diabetic retinopathy. Only an eye specialist can confirm the result.
                     </p>
                 </div>
 
@@ -70,7 +69,7 @@ const Prevention = () => {
                     <div className="glass-panel" style={{ padding: '2rem', borderLeft: '4px solid var(--success)' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.5rem' }}>
                             <TrendingUp color="var(--success)" />
-                            <h4 className="font-heading" style={{ fontSize: '1.2rem' }}>Clinical Recommendations</h4>
+                            <h4 className="font-heading" style={{ fontSize: '1.2rem' }}>Recommendations</h4>
                         </div>
                         <ul className="prevention-list">
                             {prevention.tips.map((tip, idx) => (
@@ -109,7 +108,7 @@ const Prevention = () => {
                     <div className="glass-panel" style={{ padding: '2rem', borderLeft: '4px solid var(--accent-primary)' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.5rem' }}>
                             <Calendar color="var(--accent-primary)" />
-                            <h4 className="font-heading" style={{ fontSize: '1.2rem' }}>30-Day Clinical Protocol</h4>
+                            <h4 className="font-heading" style={{ fontSize: '1.2rem' }}>30-Day Plan</h4>
                         </div>
                         
                         <div className="protocol-container">
@@ -134,13 +133,13 @@ const Prevention = () => {
                 <div className="glass-panel timeline-footer" style={{ padding: '2rem' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1rem' }}>
                         <Activity color="var(--accent-primary)" size={20} />
-                        <h4 style={{ textTransform: 'uppercase', letterSpacing: '2px', fontSize: '0.8rem', color: 'var(--text-dim)' }}>Risk Reversal Timeline</h4>
+                        <h4 style={{ textTransform: 'uppercase', letterSpacing: '2px', fontSize: '0.8rem', color: 'var(--text-dim)' }}>What To Do Next</h4>
                     </div>
                     <div className="timeline-banner">
                         <p style={{ fontSize: '1.5rem', fontWeight: 700, color: 'white' }}>{prevention.reversalTimeline}</p>
                     </div>
                     <p style={{ marginTop: '1.5rem', color: 'var(--text-dim)', fontSize: '0.85rem', fontStyle: 'italic' }}>
-                        *Timelines are based on empirical clinical observations of micro-vascular stabilization under optimized lifestyle conditions.
+                        This is general information, not medical advice. Your doctor can advise you personally.
                     </p>
                 </div>
             </div>

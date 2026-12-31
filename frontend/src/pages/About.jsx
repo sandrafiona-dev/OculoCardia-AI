@@ -13,18 +13,18 @@ const About = () => {
         },
         {
             icon: <Brain className="text-blue-400" />,
-            title: "U-Net Architecture",
-            desc: "State-of-the-art segmentation model to map vessel trees with pixel-perfect accuracy."
+            title: "Vessel Mapping",
+            desc: "Contrast enhancement and thresholding give a rough map of the vessel tree."
         },
         {
             icon: <Cpu className="text-indigo-400" />,
             title: "Deep Inference",
-            desc: "Using ResNet-50 to calculate risk scores based on vascular tortuosity."
+            desc: "A fine-tuned ResNet-50 looks for signs of diabetic retinopathy, with Grad-CAM showing what influenced it."
         },
         {
             icon: <Activity className="text-emerald-400" />,
-            title: "Diagnostic Metrics",
-            desc: "Analysis of Artery-to-Vein Ratio (AVR) and Fractal Dimensions (FD)."
+            title: "Vessel Complexity",
+            desc: "Fractal Dimension (FD) estimates how complex the vessel tree is."
         }
     ];
 
@@ -38,9 +38,9 @@ const About = () => {
             <div className="glass-panel" style={{ padding: '3rem', marginBottom: '2rem' }}>
                 <h2 className="gradient-text font-heading" style={{ fontSize: '2.5rem', marginBottom: '1.5rem' }}>The Science Behind The Vision</h2>
                 <p style={{ color: 'var(--text-muted)', fontSize: '1.1rem', lineHeight: '1.8', maxWidth: '800px' }}>
-                    RetinaHeart AI leverages the anatomical link between retinal micro-circulation and coronary macro-circulation.
-                    By observing narrowing arterioles and twisted vessels in the fundus, our neural engine can predict
-                    cardiovascular strain years before a major event occurs.
+                    The retina is the one place where blood vessels can be seen directly. OculoCardia AI looks for signs of
+                    diabetic retinopathy, which research links to higher cardiovascular risk. It does not measure heart risk
+                    itself. This is a research prototype, not a medical diagnosis.
                 </p>
 
                 <div className="metrics-grid" style={{ marginTop: '3rem' }}>
@@ -68,14 +68,14 @@ const About = () => {
                         <div className="step-num">02</div>
                         <div>
                             <p className="step-title">Segmentation</p>
-                            <p className="step-desc">U-Net binary mask generation for vascular isolation.</p>
+                            <p className="step-desc">Otsu thresholding for an approximate vessel map.</p>
                         </div>
                     </div>
                     <div className="pipeline-step">
                         <div className="step-num">03</div>
                         <div>
                             <p className="step-title">Feature Extraction</p>
-                            <p className="step-desc">Calculation of AVR, Tortuosity, and Fractal Complexity.</p>
+                            <p className="step-desc">Calculation of fractal complexity from the vessel map.</p>
                         </div>
                     </div>
                 </div>
@@ -86,7 +86,7 @@ const About = () => {
                     </div>
                     <h3 className="font-heading">Data Sourcing</h3>
                     <p style={{ color: 'var(--text-muted)', marginTop: '1rem' }}>
-                        Validated against the DRIVE and Kaggle datasets, containing over 1,000+ clinical retinal scans.
+                        Trained and tested on 1,000+ retinal scans from the EyePACS (Kaggle) dataset.
                     </p>
                     <button 
                         className="btn-action" 
@@ -113,20 +113,14 @@ const About = () => {
                         
                         <div style={{ textAlign: 'left', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
                             <div className="dataset-source">
-                                <h4 style={{ color: 'white', marginBottom: '0.5rem' }}>1. DRIVE Dataset</h4>
-                                <p style={{ color: 'var(--text-dim)', fontSize: '0.9rem' }}>Used for U-Net vessel segmentation training. Contains 40 professional fundus images with ground truth vessel masks.</p>
-                                <a href="https://drive.grand-challenge.org/" target="_blank" rel="noreferrer" style={{ color: 'var(--accent-primary)', fontSize: '0.8rem', textDecoration: 'none' }}>Official Page ↗</a>
-                            </div>
-
-                            <div className="dataset-source">
-                                <h4 style={{ color: 'white', marginBottom: '0.5rem' }}>2. EyePACS (Kaggle)</h4>
-                                <p style={{ color: 'var(--text-dim)', fontSize: '0.9rem' }}>Used for classification and risk scoring. 1,000+ local samples categorized from class 0 (Normal) to 4 (Severe) based on clinical retinopathy markers.</p>
+                                <h4 style={{ color: 'white', marginBottom: '0.5rem' }}>EyePACS (Kaggle)</h4>
+                                <p style={{ color: 'var(--text-dim)', fontSize: '0.9rem' }}>1,000+ images graded for diabetic retinopathy from 0 (none) to 4 (most severe). The model learns to separate grade 0 from grades 1 to 4.</p>
                                 <a href="https://www.kaggle.com/c/diabetic-retinopathy-detection" target="_blank" rel="noreferrer" style={{ color: 'var(--accent-primary)', fontSize: '0.8rem', textDecoration: 'none' }}>Official Page ↗</a>
                             </div>
 
                             <div className="dataset-source" style={{ background: 'rgba(255,255,255,0.03)', padding: '1rem', borderRadius: '12px' }}>
                                 <h4 style={{ color: 'white', marginBottom: '0.5rem', fontSize: '0.9rem' }}>Validation Integrity</h4>
-                                <p style={{ color: 'var(--text-dim)', fontSize: '0.8rem' }}>Validation sets were strictly partitioned (15%) to ensure the ResNet-50 and U-Net models generalize across different camera hardware and lighting conditions.</p>
+                                <p style={{ color: 'var(--text-dim)', fontSize: '0.8rem' }}>Images were split 70/15/15 into training, validation and test sets, so the ResNet-50 is tested on images it was not trained on.</p>
                             </div>
                         </div>
                     </motion.div>
