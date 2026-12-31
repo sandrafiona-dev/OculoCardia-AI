@@ -50,6 +50,8 @@ def _hash(pw: str) -> str:
     return pwd_ctx.hash(pw)
 
 def _verify(plain: str, hashed: str) -> bool:
+    if len(plain.encode("utf-8")) > 72:  # bcrypt raises on longer passwords
+        return False
     return pwd_ctx.verify(plain, hashed)
 
 def _make_token(user_id: int) -> str:
@@ -61,20 +63,23 @@ def _make_token(user_id: int) -> str:
 def register(body: RegisterIn):
     if len(body.password) < 6:
         raise HTTPException(400, "Password must be at least 6 characters.")
+    if len(body.password.encode("utf-8")) > 72:  # bcrypt's limit
+        raise HTTPException(400, "Password is too long (maximum 72 bytes).")
+    email = body.email.lower().strip()
     with get_conn() as conn:
-        existing = conn.execute("SELECT id FROM users WHERE email = ?", (body.email,)).fetchone()
+        existing = conn.execute("SELECT id FROM users WHERE email = ?", (email,)).fetchone()
         if existing:
             raise HTTPException(status.HTTP_409_CONFLICT, "An account with this email already exists.")
         cur = conn.execute(
             "INSERT INTO users (name, email, hashed_pw) VALUES (?, ?, ?)",
-            (body.name.strip(), body.email.lower().strip(), _hash(body.password))
+            (body.name.strip(), email, _hash(body.password))
         )
         conn.commit()
         user_id = cur.lastrowid
     token = _make_token(user_id)
     return TokenOut(
         access_token=token,
-        user=UserOut(id=user_id, name=body.name.strip(), email=body.email.lower().strip())
+        user=UserOut(id=user_id, name=body.name.strip(), email=email)
     )
 
 

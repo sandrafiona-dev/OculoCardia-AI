@@ -2,7 +2,14 @@ from fastapi import FastAPI, File, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import Optional, List, Dict
+from pathlib import Path
+from dotenv import load_dotenv
 import uvicorn
+
+# Load backend/.env before importing modules that read environment variables
+load_dotenv(Path(__file__).parent / ".env")
+
+import auth
 import utils
 
 app = FastAPI(title="OculoCardia AI Backend")
@@ -15,6 +22,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+app.include_router(auth.router)
 
 class ChatRequest(BaseModel):
     message: str

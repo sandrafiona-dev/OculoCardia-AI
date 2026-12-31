@@ -8,3 +8,6 @@ torchvision
 pillow
 scikit-image
 google-generativeai
+python-dotenv
+python-jose[cryptography]
+passlib[bcrypt]

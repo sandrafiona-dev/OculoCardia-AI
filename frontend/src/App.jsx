@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, Link, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   ScanHeart,
   History,
@@ -9,7 +9,9 @@ import {
   ShieldCheck,
   User,
   ChevronRight,
-  ArrowRight
+  ArrowRight,
+  LogIn,
+  LogOut
 } from 'lucide-react';
 import { AnimatePresence } from 'framer-motion';
 
@@ -18,6 +20,7 @@ import Home from './pages/Home';
 import Dashboard from './pages/Dashboard';
 import About from './pages/About';
 import Prevention from './pages/Prevention';
+import Login, { getAuth, clearAuth } from './pages/Login';
 import ChatWidget from './components/ChatWidget';
 
 const App = () => {
@@ -48,6 +51,7 @@ const App = () => {
             <NavLink to="/dashboard" icon={<ScanHeart size={20} />} label="Diagnostics" minimized={isMinimized} />
             <NavLink to="/about" icon={<Info size={20} />} label="Research" minimized={isMinimized} />
             <div style={{ marginTop: 'auto' }}>
+              <AuthLink minimized={isMinimized} />
               <NavLink to="/settings" icon={<Settings size={20} />} label="System Config" minimized={isMinimized} />
             </div>
           </nav>
@@ -58,6 +62,7 @@ const App = () => {
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/login" element={<Login />} />
               <Route path="/about" element={<About />} />
               <Route path="/prevention" element={<Prevention />} />
               <Route path="/settings" element={
@@ -176,6 +181,36 @@ const NavLink = ({ to, icon, label, minimized }) => {
       {icon}
       {!minimized && <span>{label}</span>}
     </Link>
+  );
+};
+
+// Re-renders on every navigation, so it picks up sign-in and sign-out
+const AuthLink = ({ minimized }) => {
+  useLocation();
+  const navigate = useNavigate();
+  const { token, user } = getAuth();
+
+  if (!token) {
+    return <NavLink to="/login" icon={<LogIn size={20} />} label="Sign In" minimized={minimized} />;
+  }
+
+  const label = user?.name ? `Sign Out (${user.name})` : 'Sign Out';
+  const signOut = () => {
+    clearAuth();
+    navigate('/login');
+  };
+  return (
+    <button
+      type="button"
+      onClick={signOut}
+      className={`nav-link ${minimized ? 'minimized' : ''}`}
+      style={{ width: '100%', background: 'none', border: 'none', font: 'inherit', cursor: 'pointer' }}
+      title={minimized ? label : ''}
+      aria-label={label}
+    >
+      <LogOut size={20} />
+      {!minimized && <span>{label}</span>}
+    </button>
   );
 };
 

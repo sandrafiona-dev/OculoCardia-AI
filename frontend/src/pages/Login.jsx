@@ -197,17 +197,7 @@ const Login = () => {
         }
       }
     } catch {
-      // Backend might not have auth yet — demo mode fallback
-      if (mode === 'register') {
-        setSuccess('Account created! Signing you in...');
-        setTimeout(() => {
-          saveAuth('demo-token', { email: form.email, name: form.name });
-          navigate('/dashboard');
-        }, 1200);
-      } else {
-        saveAuth('demo-token', { email: form.email, name: 'User' });
-        navigate('/dashboard');
-      }
+      setServerError('Cannot reach the server. Make sure the backend is running and try again.');
     } finally {
       setLoading(false);
     }
@@ -263,8 +253,8 @@ const Login = () => {
         }}
       />
 
-      {/* Global Back Link (Fixed to corner for absolute visibility) */}
-      <div style={{ position: 'fixed', top: '2.5rem', left: '2.5rem', zIndex: 100 }}>
+      {/* Global Back Link (Top corner of the page, clear of the sidebar) */}
+      <div style={{ position: 'absolute', top: '2.5rem', left: '2.5rem', zIndex: 100 }}>
         <button
           onClick={() => navigate('/')}
           className="glass-panel"
@@ -476,7 +466,7 @@ const Login = () => {
 
                 {/* Server error */}
                 {serverError && (
-                  <motion.div variants={itemVariants} style={{
+                  <motion.div variants={itemVariants} initial="hidden" animate="visible" style={{
                     padding: '0.75rem 1rem',
                     background: 'rgba(255,61,0,0.08)',
                     border: '1px solid rgba(255,61,0,0.2)',
@@ -493,7 +483,7 @@ const Login = () => {
 
                 {/* Success */}
                 {success && (
-                  <motion.div variants={itemVariants} style={{
+                  <motion.div variants={itemVariants} initial="hidden" animate="visible" style={{
                     padding: '0.75rem 1rem',
                     background: 'rgba(0,230,118,0.08)',
                     border: '1px solid rgba(0,230,118,0.2)',

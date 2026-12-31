@@ -47,6 +47,9 @@ Thumbs.db
 .env.production.local
 .env.local
 
+# Local user database
+backend/app.db
+
 # Data and large models
 data/
 
