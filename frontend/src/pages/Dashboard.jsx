@@ -87,9 +87,8 @@ function Dashboard() {
         doc.text("Analysis Details:", 20, 85);
         doc.setFontSize(11);
         doc.setFont("helvetica", "normal");
-        doc.text(`• AI Model Score: ${prediction.modelScore}%`, 25, 95);
-        doc.text(`• Vascular Fractal Dimension: ${prediction.fractalDimension}`, 25, 105);
-        doc.text(`• Retinopathy Risk Level: ${prediction.riskLevel}`, 25, 115);
+        doc.text(`• Vascular Fractal Dimension: ${prediction.fractalDimension}`, 25, 95);
+        doc.text(`• Retinopathy Risk Level: ${prediction.riskLevel}`, 25, 105);
 
         doc.setFont("helvetica", "bold");
         doc.text("AI Insights:", 20, 130);
@@ -125,7 +124,9 @@ function Dashboard() {
             // The backend reports failures as { status: 'error' } with HTTP 200
             if (!response.ok || data.status !== 'success' || !data.prediction) {
                 console.error('Prediction failed:', data);
-                setError('The analysis could not be completed. Check that the file is a clear retinal image and try again.');
+                setError(data.code === 'not_retina'
+                    ? 'This does not look like a retinal image. Please upload a fundus photograph of the back of the eye.'
+                    : 'The analysis could not be completed. Check that the file is a clear retinal image and try again.');
                 return;
             }
             setPrediction(data.prediction);
@@ -291,10 +292,6 @@ function Dashboard() {
 
                                     <div className="metrics-grid" style={{ marginBottom: '2.5rem' }}>
                                         <div className="metric-item">
-                                            <div className="metric-value accent-text">{prediction.modelScore.toFixed(1)}%</div>
-                                            <div className="metric-name">AI Model Score</div>
-                                        </div>
-                                        <div className="metric-item">
                                             <div className="metric-value accent-text">{(prediction.fractalDimension).toFixed(3)}</div>
                                             <div className="metric-name">Fractal Dimension</div>
                                         </div>
@@ -311,7 +308,7 @@ function Dashboard() {
 
                                     <div style={{ padding: '1rem', background: 'rgba(255,255,255,0.02)', borderRadius: '12px', fontSize: '0.75rem', color: 'var(--text-dim)', marginBottom: '1.5rem', border: '1px solid var(--glass-border)' }}>
                                         <p style={{ marginBottom: '0.5rem' }}>
-                                            <strong>How the score works:</strong> The score is 85% the AI model's prediction and 15% vessel complexity (fractal dimension). These weights are experimental and not clinically validated.
+                                            <strong>How the score works:</strong> It comes from a ResNet-50 model trained on graded retinal images. 50% is the model's cut-off between healthy and diseased eyes. Fractal dimension is shown for information only. The score is experimental and not clinically validated.
                                         </p>
                                         <p>
                                             <strong>What this is not:</strong> This score does not measure heart health or blood pressure, and it does not replace an eye examination.

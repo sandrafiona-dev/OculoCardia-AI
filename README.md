@@ -124,6 +124,10 @@ The application processes retinal vessel information to derive features used by 
 
 The current implementation includes vessel-mask processing and feature calculations, but these should be regarded as prototype/research components rather than clinically validated vessel segmentation.
 
+### Retinal Image Check
+
+Before scoring, the backend checks that the upload looks like a retinal fundus photograph and rejects it if not. The check is a logistic regression on the ResNet-50 features, from a block that stays frozen during fine-tuning, trained with `ml/train_retina_check.py` on [RetinaMNIST](https://zenodo.org/records/10519652) and [RFMiD 2.0](https://zenodo.org/records/7505822) (both CC BY 4.0) plus ordinary photos. It does not judge image quality.
+
 ### Fractal Dimension
 
 Fractal-dimension analysis is used as an experimental feature for characterizing retinal vascular structure.
@@ -188,19 +192,28 @@ The project includes evaluation artifacts for assessing the trained model, inclu
 
 See `ml/evaluate_final.py` and the evaluation artifacts in `ml/plots/`.
 
+### Fine-Tuned Model
+
+The original model trained only the classifier on an unbalanced dataset and flagged most healthy eyes. `ml/finetune_retinopathy.py` starts from it, trains the last ResNet-50 block with balanced classes on [RetinaMNIST](https://zenodo.org/records/10519652), [IDRiD](https://zenodo.org/records/17219542) and [RFMiD 2.0](https://zenodo.org/records/7505822) (all CC BY 4.0). The cut-off is set on validation images to catch 95% of diseased eyes, because in screening a missed case is worse than a false alarm.
+
+Results on test images not used for training or for choosing the cut-off:
+
+| Test set | Version | ROC-AUC | Accuracy | Sensitivity | Specificity |
+|---|---|---|---|---|---|
+| RetinaMNIST (400) | Original | 0.692 | 59.0% | 95.6% | 11.5% |
+| RetinaMNIST (400) | Fine-tuned | 0.918 | 82.0% | 86.3% | 76.4% |
+| IDRiD (103) | Original | 0.816 | 68.0% | 100.0% | 2.9% |
+| IDRiD (103) | Fine-tuned | 0.873 | 74.8% | 91.3% | 41.2% |
+| RFMiD 2.0 (66) | Original | 0.992 | 21.2% | 100.0% | 0.0% |
+| RFMiD 2.0 (66) | Fine-tuned | 1.000 | 98.5% | 100.0% | 98.1% |
+
+Sensitivity is the share of diseased eyes caught. Specificity is the share of healthy eyes correctly cleared. The RFMiD test set has only 14 diseased eyes, so its near-perfect result is not strong evidence. Results are weaker on cameras the model has not seen: on the Fundus-AVSeg images it flagged 20 of 31 healthy eyes and caught 11 of 16 diabetic ones (labels read from the file names).
+
 Model metrics should be reported from the reproducible evaluation artifacts rather than treated as clinical performance measures.
 
 ## 🧮 Experimental Risk Scoring
 
-The application combines the model output and a retinal feature into an experimental diabetic retinopathy risk score.
-
-The current scoring formulation uses:
-
-```
-Risk Score =
-    (0.85 × ResNet-50 Model Score)
-  + (0.15 × Vessel Complexity Risk from Fractal Dimension)
-```
+The risk score is the output of the fine-tuned ResNet-50 model, as a percentage. 50% is the model's cut-off between healthy and diseased eyes. Fractal dimension is shown for information only, because it did not help separate healthy from diseased eyes in testing.
 
 The resulting score is mapped into application-level categories:
 

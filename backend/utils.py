@@ -29,11 +29,24 @@ model.fc = nn.Sequential(
 )
 
 MODEL_PATH = os.path.join(os.path.dirname(__file__), "..", "models", "cardio_risk_model.h5")
+
+# Improved last block and classifier (see ml/finetune_retinopathy.py)
+FINETUNE_PATH = os.path.join(os.path.dirname(__file__), "..", "models", "retinopathy_finetune.pth")
+
+# Weights that tell retinal images from other images (see ml/train_retina_check.py)
+RETINA_CHECK_PATH = os.path.join(os.path.dirname(__file__), "..", "models", "retina_check.npy")
+RETINA_THRESHOLD = 0.5
+
+class NotRetinaError(ValueError):
+    """The uploaded image does not look like a retinal fundus photograph."""
+
 if os.path.exists(MODEL_PATH):
     try:
         model.load_state_dict(torch.load(MODEL_PATH, map_location=device))
+        model.load_state_dict(torch.load(FINETUNE_PATH, map_location=device), strict=False)
         model.to(device)
         model.eval()
+        retina_check = torch.from_numpy(np.load(RETINA_CHECK_PATH)).to(device)
         MODEL_LOADED = True
     except Exception as e:
         print(f"Error loading model: {e}")
@@ -70,6 +83,12 @@ def threshold_vessels(img_enhanced):
     # Convert to 3-channel for consistent color display if needed, but we can send mask as is
     return mask
 
+def retina_probability(block3):
+    """Returns how likely it is that the image is a retinal fundus photograph."""
+    features = torch.flatten(model.avgpool(block3), 1)
+    features = nn.functional.normalize(features)[0]
+    return torch.sigmoid(features @ retina_check[:-1] + retina_check[-1]).item()
+
 def predict_with_gradcam(img):
     """Runs the model once and returns (risk probability, Grad-CAM overlay).
 
@@ -81,7 +100,10 @@ def predict_with_gradcam(img):
 
     with torch.no_grad():
         x = model.maxpool(model.relu(model.bn1(model.conv1(x))))
-        activations = model.layer4(model.layer3(model.layer2(model.layer1(x))))
+        block3 = model.layer3(model.layer2(model.layer1(x)))
+        if retina_probability(block3) < RETINA_THRESHOLD:
+            raise NotRetinaError("This does not look like a retinal image.")
+        activations = model.layer4(block3)
 
     activations.requires_grad_(True)
     features = torch.flatten(model.avgpool(activations), 1)
@@ -133,17 +155,12 @@ def analyze_retina(image_bytes: bytes):
     enhanced = apply_clahe(green)
     mask = threshold_vessels(enhanced)
 
-    # 2. Extract Metrics and Calculate Risk Score
+    # 2. Vessel complexity (shown for information, not part of the score)
     fd = calculate_fractal_dimension(mask)
 
     # Model Prediction (never substitute a made-up score if this fails)
     model_prediction, heatmap = predict_with_gradcam(img)
-    model_risk_score = round(model_prediction * 100, 1)
-
-    # Combine the model score with a small contribution from vessel complexity
-    complexity_risk = max(0, min(100, (1.6 - fd) * 300))
-    risk_score = (0.85 * model_risk_score) + (0.15 * complexity_risk)
-    risk_score = round(max(0, min(100, risk_score)), 1)
+    risk_score = round(model_prediction * 100, 1)
 
     # 3. Classify Risk based on user thresholds (30, 70)
     if risk_score < 30:
@@ -154,8 +171,6 @@ def analyze_retina(image_bytes: bytes):
         risk_level = "High"
 
     insights = (
-        f"The vessel map has a Fractal Dimension of {fd:.3f}, indicating "
-        f"{'standard' if fd > 1.4 else 'reduced'} vessel tree complexity. "
         f"The estimated risk of diabetic retinopathy is {risk_level.upper()} "
         f"with a score of {risk_score}%. "
         f"Retinopathy is linked to higher cardiovascular risk, but this score does not measure heart health. "
@@ -165,11 +180,10 @@ def analyze_retina(image_bytes: bytes):
     return {
         "metrics": {
             "riskScore": risk_score,
-            "modelScore": model_risk_score,
             "fractalDimension": round(fd, 3),
             "riskLevel": risk_level,
             "insights": insights,
-            "prevention": get_prevention_plan(risk_level, fd)
+            "prevention": get_prevention_plan(risk_level)
         },
         "images": {
             "green": f"data:image/jpeg;base64,{encode_img_to_base64(green)}",
@@ -178,7 +192,7 @@ def analyze_retina(image_bytes: bytes):
         }
     }
 
-def get_prevention_plan(risk_level, fd):
+def get_prevention_plan(risk_level):
     """Generates personalized prevention and lifestyle plans."""
     
     # Generic mapping for risk levels
@@ -213,13 +227,7 @@ def get_prevention_plan(risk_level, fd):
         }
     }
 
-    # Add marker-specific tips
-    personalized = plans.get(risk_level, plans["Medium"]).copy()
-    
-    if fd < 1.35:
-        personalized["tips"].append("Marker Alert: The vessel map looks less complex than expected. This can also be caused by a blurry or dark image.")
-
-    return personalized
+    return plans.get(risk_level, plans["Medium"])
 
 def generate_chat_response(message: str, context: Optional[dict] = None):
     """Generates a response using Gemini 2.5 Flash with a friendly, simple persona."""

@@ -76,7 +76,7 @@ const Home = () => {
                     variants={itemVariants}
                     icon={<Microscope size={32} className="card-icon" />}
                     title="Real Retinal Data"
-                    description="Trained on the EyePACS (Kaggle) retinal image dataset."
+                    description="Trained on graded images from public retinal datasets."
                 />
                 <FeatureCard
                     variants={itemVariants}

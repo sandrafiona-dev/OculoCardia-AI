@@ -49,6 +49,8 @@ async def predict(file: UploadFile = File(...)):
             "visuals": result["images"],
             "message": "Analysis complete."
         }
+    except utils.NotRetinaError as e:
+        return {"status": "error", "code": "not_retina", "message": str(e)}
     except Exception as e:
         return {"status": "error", "message": str(e)}
 

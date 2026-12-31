@@ -86,7 +86,7 @@ const About = () => {
                     </div>
                     <h3 className="font-heading">Data Sourcing</h3>
                     <p style={{ color: 'var(--text-muted)', marginTop: '1rem' }}>
-                        Trained and tested on 1,000+ retinal scans from the EyePACS (Kaggle) dataset.
+                        Trained on graded retinal images from EyePACS, RetinaMNIST, IDRiD and RFMiD 2.0.
                     </p>
                     <button 
                         className="btn-action" 
@@ -120,7 +120,7 @@ const About = () => {
 
                             <div className="dataset-source" style={{ background: 'rgba(255,255,255,0.03)', padding: '1rem', borderRadius: '12px' }}>
                                 <h4 style={{ color: 'white', marginBottom: '0.5rem', fontSize: '0.9rem' }}>Validation Integrity</h4>
-                                <p style={{ color: 'var(--text-dim)', fontSize: '0.8rem' }}>Images were split 70/15/15 into training, validation and test sets, so the ResNet-50 is tested on images it was not trained on.</p>
+                                <p style={{ color: 'var(--text-dim)', fontSize: '0.8rem' }}>The model was then fine-tuned on RetinaMNIST, IDRiD and RFMiD 2.0 (all CC BY 4.0) with balanced classes, and tested on images it was not trained on.</p>
                             </div>
                         </div>
                     </motion.div>
